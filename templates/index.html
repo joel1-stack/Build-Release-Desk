@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Release Desk{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2>Release Desk</h2>
+    <p>Your AI does the reading and drafting. Nothing leaves, and no goods are released, until verified evidence and you say so.</p>
+    
+    {% if not user.is_authenticated %}
+    <div class="cta">
+        <a href="/admin/" class="btn btn-primary">Login</a>
+    </div>
+    {% else %}
+    <div class="cta">
+        <a href="/dashboard/" class="btn btn-primary">Go to Dashboard</a>
+    </div>
+    {% endif %}
+</div>
+
+<section class="features">
+    <div class="feature">
+        <h3>Event Ingestion</h3>
+        <p>WhatsApp, M-Pesa, Email - all in one place</p>
+    </div>
+    <div class="feature">
+        <h3>AI Understanding</h3>
+        <p>Classify, summarize, draft - but never execute alone</p>
+    </div>
+    <div class="feature">
+        <h3>Evidence Gating</h3>
+        <p>5-tier payment verification before release</p>
+    </div>
+    <div class="feature">
+        <h3>Audit Trail</h3>
+        <p>Hash-chained, tamper-evident record</p>
+    </div>
+</section>
+{% endblock %}

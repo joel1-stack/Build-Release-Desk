@@ -1,0 +1,62 @@
+# Development configuration
+# For production, replace localhost with your domain
+
+localhost {
+    # Reverse proxy to Django
+    reverse_proxy web:8000
+
+    # Serve static files directly
+    handle /static/* {
+        root * /srv
+        file_server
+    }
+
+    # Serve media files directly
+    handle /media/* {
+        root * /srv
+        file_server
+    }
+
+    # Security headers
+    header {
+        # Enable HSTS
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        # Prevent MIME sniffing
+        X-Content-Type-Options "nosniff"
+        # Enable XSS protection
+        X-XSS-Protection "1; mode=block"
+        # Prevent clickjacking
+        X-Frame-Options "SAMEORIGIN"
+        # Referrer policy
+        Referrer-Policy "strict-origin-when-cross-origin"
+        # Remove server info
+        -Server
+    }
+
+    # Logging
+    log {
+        output file /data/access.log
+        format json
+    }
+
+    # Health check endpoint
+    handle /health/ {
+        reverse_proxy web:8000
+    }
+}
+
+# Production example (commented out)
+# yourdomain.com {
+#     reverse_proxy web:8000
+#     encode gzip
+#     
+#     handle /static/* {
+#         root * /srv
+#         file_server
+#     }
+#     
+#     handle /media/* {
+#         root * /srv
+#         file_server
+#     }
+# }

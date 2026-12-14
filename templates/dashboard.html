@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Release Desk{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Dashboard</h2>
+    
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Pending Approvals</h3>
+            <p class="stat-number">{{ pending_approvals }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Open Cases</h3>
+            <p class="stat-number">{{ open_cases }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Unverified Payments</h3>
+            <p class="stat-number">{{ pending_payments }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Stale Enquiries</h3>
+            <p class="stat-number">{{ stale_enquiries }}</p>
+        </div>
+    </div>
+    
+    <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <a href="/approvals/" class="btn">Review Approvals</a>
+        <a href="/api/v1/cases/" class="btn">View Cases</a>
+        <a href="/api/v1/payments/" class="btn">Check Payments</a>
+    </div>
+</div>
+{% endblock %}

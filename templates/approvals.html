@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Approvals - Release Desk{% endblock %}
+
+{% block content %}
+<div class="approvals">
+    <h2>Pending Approvals</h2>
+    
+    <div class="approval-list">
+        {% for action in pending_actions %}
+        <div class="approval-card risk-{{ action.risk_level }}">
+            <div class="approval-header">
+                <span class="action-type">{{ action.action_type }}</span>
+                <span class="risk-badge">{{ action.get_risk_level_display }}</span>
+            </div>
+            
+            <div class="approval-body">
+                <p><strong>Case:</strong> {{ action.case.case_number }}</p>
+                <p><strong>Contact:</strong> {{ action.case.contact.name }}</p>
+                <p><strong>Proposed:</strong> {{ action.created_at|timesince }} ago</p>
+                
+                {% if action.required_payment %}
+                <div class="payment-info">
+                    <p><strong>Payment Status:</strong> {{ action.required_payment.get_status_display }}</p>
+                    <p><strong>Evidence Tier:</strong> {{ action.required_payment.get_evidence_tier_display }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="approval-actions">
+                <button class="btn btn-success" onclick="approveAction({{ action.id }})">Approve</button>
+                <button class="btn btn-danger" onclick="rejectAction({{ action.id }})">Reject</button>
+                <button class="btn btn-secondary" onclick="viewDetails({{ action.id }})">Details</button>
+            </div>
+        </div>
+        {% empty %}
+        <p>No pending approvals.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function approveAction(actionId) {
+    if (confirm('Approve this action?')) {
+        fetch(`/api/v1/actions/${actionId}/approve/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert('Action approved');
+            location.reload();
+        });
+    }
+}
+
+function rejectAction(actionId) {
+    const reason = prompt('Rejection reason:');
+    if (reason) {
+        fetch(`/api/v1/actions/${actionId}/reject/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ reason })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert('Action rejected');
+            location.reload();
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}
