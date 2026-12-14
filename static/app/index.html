@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Desk</title>
+<meta name="theme-color" content="#171717">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--o:#F47721;--od:#C85A0A;--k:#171717;--w:#fff;--g:#F3F2F0;--line:#E4E2DE;--mute:#6B6761;--ok:#1B7A3E;--bad:#B3261E}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Archivo,system-ui,sans-serif;background:var(--g);color:var(--k)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--k);background:var(--w);color:var(--k);border-radius:8px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--o);border-color:var(--o);color:var(--k)}.btn.pri:hover{background:var(--od);border-color:var(--od);color:var(--w)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}.btn:disabled{opacity:.5;cursor:wait}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid #bdb9b2;border-radius:8px;background:var(--w)}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0}
+#auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+#auth .brand{background:var(--k);color:var(--w);padding:48px;display:flex;flex-direction:column;justify-content:flex-end}
+#auth .brand h1{font-size:clamp(34px,5vw,60px);line-height:1.02;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
+#auth .brand p{color:#cfcac2;max-width:34ch;margin:0}.bar{width:72px;height:10px;background:var(--o);margin-bottom:28px}
+#auth form{padding:48px;max-width:460px;align-self:center;width:100%}
+#app{display:none;min-height:100vh}
+nav{position:fixed;inset:0 auto 0 0;width:232px;background:var(--k);color:var(--w);padding:20px 12px;overflow:auto}
+nav .logo{font-weight:800;font-size:18px;padding:4px 12px 20px;display:flex;gap:10px;align-items:center}nav .logo i{width:14px;height:14px;background:var(--o);display:inline-block}
+nav h3{font-size:13px;color:#a8a39b;font-weight:600;margin:18px 12px 6px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--w);text-decoration:none;font-weight:500}
+nav a:hover{background:#2a2a2a}nav a.on{background:var(--o);color:var(--k);font-weight:700}
+main{margin-left:232px;padding:28px 32px 64px;max-width:1180px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+h2{margin:0;font-size:28px;letter-spacing:-.01em}
+.who{color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px}
+.stat{background:var(--w);border:1px solid var(--line);border-radius:10px;padding:16px}.stat b{display:block;font-size:34px;font-weight:800;line-height:1}.stat span{color:var(--mute);font-size:14px}
+.stat.hot{background:var(--k);color:var(--w);border-color:var(--k)}.stat.hot b{color:var(--o)}.stat.hot span{color:#cfcac2}
+.panel{background:var(--w);border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;background:#FAF9F7}tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;border:1.5px solid var(--k);font-size:13px;font-weight:600}
+.tag.confirmed,.tag.executed,.tag.approved,.tag.closed{border-color:var(--ok);color:var(--ok)}
+.tag.rejected,.tag.failed,.tag.reversed,.tag.high{border-color:var(--bad);color:var(--bad)}
+.tag.pending,.tag.observed,.tag.pending_verification{border-color:var(--od);color:var(--od)}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.card{background:var(--w);border:1px solid var(--line);border-left:8px solid var(--o);border-radius:10px;padding:18px;margin-bottom:14px}
+.card h4{margin:0 0 4px;font-size:18px}.card pre{background:var(--g);padding:10px;border-radius:8px;overflow:auto;font-size:13px;margin:10px 0}
+.lock{font-size:13px;color:var(--mute)}.lock code{background:var(--k);color:var(--o);padding:2px 8px;border-radius:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+dialog{border:0;border-radius:12px;padding:24px;width:min(480px,94vw)}dialog::backdrop{background:#171717aa}
+#msg{position:fixed;bottom:18px;right:18px;background:var(--k);color:var(--w);padding:12px 18px;border-radius:8px;border-left:6px solid var(--o);display:none}
+@media(max-width:820px){#auth{grid-template-columns:1fr}#auth .brand{padding:28px}nav{position:static;width:auto;display:flex;overflow:auto;padding:8px;gap:4px;align-items:center}nav h3,nav .logo span{display:none}nav .logo{padding:0 8px}nav a{white-space:nowrap}main{margin:0;padding:18px 14px 64px}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+</style></head><body>
+<section id="auth">
+ <div class="brand"><div class="bar"></div><h1>Nothing goes out until the evidence says so.</h1><p>Release Desk proposes, you approve, and every decision leaves a record.</p></div>
+ <form id="authForm" novalidate>
+  <h2 id="authTitle">Sign in</h2>
+  <div id="regOnly" hidden><label for="name">Full name</label><input id="name" autocomplete="name">
+   <label for="wsname">Business name</label><input id="wsname" autocomplete="organization"></div>
+  <label for="email">Work email</label><input id="email" type="email" autocomplete="email" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div class="err" id="authErr" role="alert"></div>
+  <button class="btn pri" id="authGo" style="width:100%">Sign in</button>
+  <p><button type="button" class="btn" id="authSwap" style="border-color:transparent;text-decoration:underline">Create an account</button></p>
+ </form>
+</section>
+<div id="app">
+ <nav id="nav" aria-label="Main"></nav>
+ <main><header class="top"><h2 id="title"></h2><div class="who"><span id="who"></span> <button class="btn" id="out">Sign out</button></div></header><div id="view" aria-live="polite"></div></main>
+</div>
+<dialog id="dlg"><form id="dform" method="dialog"><h2 id="dtitle"></h2><div id="dfields"></div><div class="err" id="derr" role="alert"></div>
+ <div class="row"><button class="btn pri" id="dsave" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<div id="msg" role="status"></div>
+<script>
+const API=(window.RD_API||'/api/v1').replace(/\/$/,'');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=t=>{const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3200)};
+async function api(path,o={}){
+  const t=localStorage.rd_token,r=await fetch(API+path,{method:o.method||'GET',headers:{'Content-Type':'application/json',...(t?{Authorization:'Token '+t}:{})},body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status===401&&t){signOut();throw new Error('Your session ended. Sign in again.')}
+  const d=r.status===204?null:await r.json().catch(()=>({}));
+  if(!r.ok){const m=Array.isArray(d)?d.join(' '):d.detail||Object.entries(d).map(([k,v])=>k+': '+v).join('; ');throw new Error(m||'Request failed ('+r.status+')')}
+  return d&&d.results?d.results:d}
+const tag=v=>`<span class="tag ${esc(v)}">${esc(String(v).replace(/_/g,' '))}</span>`;
+const when=v=>v?new Date(v).toLocaleString():'';
+const PAGES={
+ dashboard:{t:'Overview'},approvals:{t:'Approvals'},
+ cases:{t:'Cases',cols:['title','status','priority','created'],form:[['title','Title'],['description','Description','textarea'],['priority','Priority','select',['low','normal','high']]],add:'New case'},
+ contacts:{t:'Contacts',cols:['name','email','phone','company'],form:[['name','Full name'],['email','Email','email'],['phone','Phone'],['company','Company']],add:'Add contact'},
+ events:{t:'Events',cols:['source','event_type','status','created']},
+ payments:{t:'Payments',cols:['reference','amount','currency','status','evidence_tier'],form:[['reference','Transaction reference'],['amount','Amount','number']],add:'Record payment claim'},
+ 'audit-logs':{t:'Audit log',cols:['created','actor','verb','resource','resource_id']}};
+const NAV=[['Workspace',['dashboard','cases','contacts','events']],['Operations',['approvals','payments']],['Configuration',['audit-logs']]];
+$('#nav').innerHTML='<div class="logo"><i></i><span>Release Desk</span></div>'+NAV.map(([h,l])=>`<h3>${h}</h3>`+l.map(k=>`<a href="#/${k}" data-k="${k}">${PAGES[k].t}</a>`).join('')).join('');
+let mode='in';
+function authMode(m){mode=m;$('#regOnly').hidden=m==='in';$('#authTitle').textContent=m==='in'?'Sign in':'Create your account';$('#authGo').textContent=m==='in'?'Sign in':'Create account';$('#authSwap').textContent=m==='in'?'Create an account':'I already have an account';$('#authErr').textContent=''}
+$('#authSwap').onclick=()=>authMode(mode==='in'?'up':'in');
+$('#authForm').onsubmit=async e=>{e.preventDefault();const b=$('#authGo');b.disabled=true;$('#authErr').textContent='';
+ try{const body={email:$('#email').value,password:$('#pw').value};if(mode==='up'){body.name=$('#name').value;body.workspace=$('#wsname').value}
+  const d=await api(mode==='in'?'/auth/login/':'/auth/register/',{method:'POST',body});localStorage.rd_token=d.token;localStorage.rd_user=JSON.stringify(d.user);boot()}
+ catch(x){$('#authErr').textContent=x.message}finally{b.disabled=false}};
+function signOut(){api('/auth/logout/',{method:'POST'}).catch(()=>{});localStorage.removeItem('rd_token');$('#app').style.display='none';$('#auth').style.display='grid'}
+$('#out').onclick=signOut;
+function boot(){if(!localStorage.rd_token)return;$('#auth').style.display='none';$('#app').style.display='block';
+ const u=JSON.parse(localStorage.rd_user||'{}');$('#who').textContent=(u.workspace&&u.workspace.name||'')+' · '+(u.email||'');route()}
+async function route(){const k=(location.hash.slice(2)||'dashboard').split('/')[0],p=PAGES[k]||PAGES.dashboard,key=PAGES[k]?k:'dashboard';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===key));$('#title').textContent=p.t;$('#view').innerHTML='<div class="empty">Loading…</div>';
+ try{await VIEWS[key](p,key)}catch(x){$('#view').innerHTML=`<div class="empty err">${esc(x.message)}<br>Check that the API is running at <b>${esc(API)}</b>.</div>`}}
+addEventListener('hashchange',route);
+const VIEWS={
+ async dashboard(){const o=await api('/dashboard/overview/'),pend=await api('/approvals/');
+  const S=[['pending_approvals','Waiting for your approval',1],['ready_to_execute','Approved, ready to run'],['payments_to_verify','Payments to verify'],['open_cases','Open cases'],['confirmed_payments','Confirmed payments'],['events_today','Events today']];
+  $('#view').innerHTML=`<div class="stats">${S.map(([k,l,h])=>`<div class="stat${h?' hot':''}"><b>${o[k]}</b><span>${l}</span></div>`).join('')}</div><h3>Waiting for approval</h3>`+(pend.length?pend.slice(0,5).map(card).join(''):'<div class="panel empty">Nothing is waiting. New proposals appear here.</div>');wire()},
+ async approvals(){const [p,r]=await Promise.all([api('/approvals/'),api('/actions/?status=approved')]);
+  $('#view').innerHTML='<h3>Waiting for approval</h3>'+(p.length?p.map(card).join(''):'<div class="panel empty">No proposals are waiting.</div>')+'<h3>Approved, ready to run</h3>'+(r.length?r.map(c=>card(c,1)).join(''):'<div class="panel empty">Nothing approved is waiting to run.</div>');wire()}};
+function card(a,run){return `<article class="card"><h4>${esc(a.action_type.replace(/_/g,' '))} ${tag(a.risk)}</h4>
+ <div class="lock">Requested ${when(a.created)} · expires ${when(a.expires_at)}</div><pre>${esc(JSON.stringify(a.payload,null,2))}</pre>
+ <div class="lock">This approval is locked to exactly this content: <code>${esc(a.payload_digest.slice(0,12))}</code>. Any change needs a new approval.</div>
+ <div class="row">${run?`<button class="btn pri" data-act="execute" data-id="${a.id}">Run action</button>`:`<button class="btn pri" data-act="approve" data-id="${a.id}">Approve</button><button class="btn bad" data-act="reject" data-id="${a.id}">Reject</button>`}</div></article>`}
+function wire(){document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{const a=b.dataset.act;let body;
+ if(a==='reject'){const r=prompt('Why are you rejecting this? A reason is required.');if(!r)return;body={reason:r}}
+ b.disabled=true;try{await api(`/actions/${b.dataset.id}/${a}/`,{method:'POST',body});toast({approve:'Approved',reject:'Rejected',execute:'Action run'}[a]);route()}catch(x){toast(x.message);b.disabled=false}})}
+for(const k of ['cases','contacts','events','payments','audit-logs'])VIEWS[k]=async(p,key)=>{
+ const rows=await api('/'+key+'/'),acts=key==='payments';
+ $('#view').innerHTML=(p.add?`<div class="row" style="margin:0 0 14px"><button class="btn pri" id="add">${p.add}</button></div>`:'')+
+ (rows.length?`<div class="panel"><table><thead><tr>${p.cols.map(c=>`<th>${c.replace(/_/g,' ')}</th>`).join('')}${acts?'<th></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr>${p.cols.map(c=>`<td>${c==='status'?tag(r[c]):c==='created'?when(r[c]):esc(r[c])}</td>`).join('')}${acts?`<td>${r.status==='observed'?`<button class="btn" data-v="${r.id}">Request verification</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`:`<div class="panel empty">Nothing here yet.${p.add?' Use "'+p.add+'" to start.':''}</div>`);
+ if($('#add'))$('#add').onclick=()=>openForm(p,key);
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api(`/payments/${b.dataset.v}/verify/`,{method:'POST'});toast('Verification requested');route()}catch(x){toast(x.message);b.disabled=false}})};
+function openForm(p,key){$('#dtitle').textContent=p.add;$('#derr').textContent='';
+ $('#dfields').innerHTML=p.form.map(([n,l,t,o])=>`<label for="f_${n}">${l}</label>`+(t==='textarea'?`<textarea id="f_${n}" rows="3"></textarea>`:t==='select'?`<select id="f_${n}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="f_${n}" type="${t||'text'}" ${t==='number'?'step="0.01"':''}>`)).join('');
+ const d=$('#dlg');d.showModal();$('#dsave').onclick=async e=>{e.preventDefault();const b=e.target;b.disabled=true;
+  try{const body={};p.form.forEach(([n])=>body[n]=$('#f_'+n).value);await api('/'+key+'/',{method:'POST',body});d.close();toast('Saved');route()}
+  catch(x){$('#derr').textContent=x.message}finally{b.disabled=false}}}
+boot();
+</script></body></html>
